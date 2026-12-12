@@ -382,6 +382,13 @@ int libhibr_compressed_page_data_read_file_io_handle(
 
 		goto on_error;
 	}
+	if( compressed_page_data->data != NULL )
+	{
+		memory_free(
+		 compressed_page_data->data );
+
+		compressed_page_data->data = NULL;
+	}
 /* TODO check compressed_page_data->data_size */
 	compressed_page_data->data = (uint8_t *) memory_allocate(
 	                                          sizeof( uint8_t ) * compressed_page_data->data_size );

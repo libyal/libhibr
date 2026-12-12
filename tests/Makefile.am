@@ -36,25 +36,41 @@ check_PROGRAMS = \
 
 hibr_test_compressed_page_data_SOURCES = \
 	hibr_test_compressed_page_data.c \
+	hibr_test_functions.c hibr_test_functions.h \
+	hibr_test_libbfio.h \
 	hibr_test_libcerror.h \
+	hibr_test_libclocale.h \
 	hibr_test_libhibr.h \
+	hibr_test_libuna.h \
 	hibr_test_macros.h \
 	hibr_test_memory.c hibr_test_memory.h \
 	hibr_test_unused.h
 
 hibr_test_compressed_page_data_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libhibr/libhibr.la \
 	@LIBCERROR_LIBADD@
 
 hibr_test_compressed_page_map_SOURCES = \
 	hibr_test_compressed_page_map.c \
+	hibr_test_functions.c hibr_test_functions.h \
+	hibr_test_libbfio.h \
 	hibr_test_libcerror.h \
+	hibr_test_libclocale.h \
 	hibr_test_libhibr.h \
+	hibr_test_libuna.h \
 	hibr_test_macros.h \
 	hibr_test_memory.c hibr_test_memory.h \
 	hibr_test_unused.h
 
 hibr_test_compressed_page_map_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libhibr/libhibr.la \
 	@LIBCERROR_LIBADD@
 
@@ -71,9 +87,12 @@ hibr_test_file_SOURCES = \
 	hibr_test_file.c \
 	hibr_test_functions.c hibr_test_functions.h \
 	hibr_test_getopt.c hibr_test_getopt.h \
+	hibr_test_libbfio.h \
 	hibr_test_libcerror.h \
 	hibr_test_libclocale.h \
 	hibr_test_libcnotify.h \
+	hibr_test_libfcache.h \
+	hibr_test_libfdata.h \
 	hibr_test_libhibr.h \
 	hibr_test_libuna.h \
 	hibr_test_macros.h \
@@ -88,20 +107,35 @@ hibr_test_file_LDADD = \
 	@LIBCNOTIFY_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBFDATA_LIBADD@ \
 	../libhibr/libhibr.la \
 	@LIBCTHREADS_LIBADD@ \
 	@LIBCERROR_LIBADD@ \
 	@PTHREAD_LIBADD@
 
 hibr_test_io_handle_SOURCES = \
+	hibr_test_functions.c hibr_test_functions.h \
 	hibr_test_io_handle.c \
+	hibr_test_libbfio.h \
 	hibr_test_libcerror.h \
+	hibr_test_libclocale.h \
+	hibr_test_libfcache.h \
+	hibr_test_libfdata.h \
 	hibr_test_libhibr.h \
+	hibr_test_libuna.h \
 	hibr_test_macros.h \
 	hibr_test_memory.c hibr_test_memory.h \
 	hibr_test_unused.h
 
 hibr_test_io_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBFDATA_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libhibr/libhibr.la \
 	@LIBCERROR_LIBADD@
 

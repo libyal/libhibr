@@ -58,6 +58,12 @@ int hibr_test_close_file_io_handle(
      libbfio_handle_t **file_io_handle,
      libcerror_error_t **error );
 
+int hibr_test_create_compressed_page_data_fixture(
+     uint8_t *fixture,
+     size_t fixture_size,
+     size_t number_of_pages,
+     libcerror_error_t **error );
+
 #if defined( __cplusplus )
 }
 #endif

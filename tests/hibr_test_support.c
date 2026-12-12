@@ -96,6 +96,48 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libhibr_get_access_flags_read_write function
+ * Returns 1 if successful or 0 if not
+ */
+int hibr_test_get_access_flags_read_write(
+     void )
+{
+	int access_flags = 0;
+
+	access_flags = libhibr_get_access_flags_read_write();
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "access_flags",
+	 access_flags,
+	 ( LIBHIBR_ACCESS_FLAG_READ | LIBHIBR_ACCESS_FLAG_WRITE ) );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
+/* Tests the libhibr_get_access_flags_write function
+ * Returns 1 if successful or 0 if not
+ */
+int hibr_test_get_access_flags_write(
+     void )
+{
+	int access_flags = 0;
+
+	access_flags = libhibr_get_access_flags_write();
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "access_flags",
+	 access_flags,
+	 LIBHIBR_ACCESS_FLAG_WRITE );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
 /* Tests the libhibr_get_codepage function
  * Returns 1 if successful or 0 if not
  */
@@ -756,6 +798,14 @@ int main(
 	HIBR_TEST_RUN(
 	 "libhibr_get_access_flags_read",
 	 hibr_test_get_access_flags_read );
+
+	HIBR_TEST_RUN(
+	 "libhibr_get_access_flags_read_write",
+	 hibr_test_get_access_flags_read_write );
+
+	HIBR_TEST_RUN(
+	 "libhibr_get_access_flags_write",
+	 hibr_test_get_access_flags_write );
 
 	HIBR_TEST_RUN(
 	 "libhibr_get_codepage",

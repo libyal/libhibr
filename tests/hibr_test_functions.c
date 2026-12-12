@@ -20,7 +20,9 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -34,6 +36,8 @@
 #include "hibr_test_libcerror.h"
 #include "hibr_test_libclocale.h"
 #include "hibr_test_libuna.h"
+
+#include "../libhibr/hibr_compressed_page_data.h"
 
 /* Retrieves source as a narrow string
  * Returns 1 if successful or -1 on error
@@ -558,5 +562,125 @@ int hibr_test_close_file_io_handle(
 		result = -1;
 	}
 	return( result );
+}
+
+/* Creates a compressed page data fixture
+ * The fixture consists of a compressed page data header, LZXPRESS compressed data
+ * that only contains uncompressed (literal) data, and alignment padding
+ * Returns 1 if successful or -1 on error
+ */
+int hibr_test_create_compressed_page_data_fixture(
+     uint8_t *fixture,
+     size_t fixture_size,
+     size_t number_of_pages,
+     libcerror_error_t **error )
+{
+	static const uint8_t signature[ 8 ]         = { 0x81, 0x81, 'x', 'p', 'r', 'e', 's', 's' };
+	static char *function                       = "hibr_test_create_compressed_page_data_fixture";
+	hibr_compressed_page_data_header_t *header  = NULL;
+	uint8_t *compressed_page_data_stream        = NULL;
+	size_t compressed_data_size                 = 0;
+	size_t padding_size                         = 0;
+	size_t group_iterator                       = 0;
+	size_t value_iterator                       = 0;
+	void *memory_set_result                     = NULL;
+
+	if( fixture == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid fixture.",
+		 function );
+
+		return( -1 );
+	}
+	if( number_of_pages == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid number of pages.",
+		 function );
+
+		return( -1 );
+	}
+	/* The compressed data consists of groups of 32 symbols, each group
+	 * preceded by a 4-byte compression indicator that indicates that the
+	 * group consists of uncompressed (literal) data only
+	 */
+	compressed_data_size = number_of_pages * 128 * 36;
+
+	padding_size = compressed_data_size & 0x00000007UL;
+
+	if( padding_size != 0 )
+	{
+		padding_size = 8 - padding_size;
+	}
+	if( fixture_size < ( sizeof( hibr_compressed_page_data_header_t ) + compressed_data_size + padding_size ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
+		 "%s: invalid fixture size value too small.",
+		 function );
+
+		return( -1 );
+	}
+	memory_set_result = memory_set(
+	                     fixture,
+	                     0,
+	                     fixture_size );
+
+	if( memory_set_result == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear fixture.",
+		 function );
+
+		return( -1 );
+	}
+	header = ( hibr_compressed_page_data_header_t * ) fixture;
+
+	if( memory_copy(
+	     header->signature,
+	     signature,
+	     sizeof( signature ) ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
+		 "%s: unable to copy signature.",
+		 function );
+
+		return( -1 );
+	}
+	header->number_of_pages = (uint8_t) ( number_of_pages - 1 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 header->compressed_data_size,
+	 ( ( compressed_data_size - 1 ) * 4 ) );
+
+	compressed_page_data_stream = &( fixture[ sizeof( hibr_compressed_page_data_header_t ) ] );
+
+	for( group_iterator = 0;
+	     group_iterator < number_of_pages * 128;
+	     group_iterator++ )
+	{
+		for( value_iterator = 0;
+		     value_iterator < 32;
+		     value_iterator++ )
+		{
+			compressed_page_data_stream[ group_iterator * 36 + 4 + value_iterator ] = (uint8_t) ( ( group_iterator * 32 + value_iterator ) & 0xff );
+		}
+	}
+	return( 1 );
 }
 

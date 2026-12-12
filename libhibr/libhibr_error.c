@@ -77,7 +77,7 @@ int libhibr_error_sprint(
  */
 int libhibr_error_backtrace_fprint(
      libhibr_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

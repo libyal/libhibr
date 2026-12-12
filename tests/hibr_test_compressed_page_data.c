@@ -27,12 +27,17 @@
 #include <stdlib.h>
 #endif
 
+#include "hibr_test_functions.h"
+#include "hibr_test_libbfio.h"
 #include "hibr_test_libcerror.h"
+#include "hibr_test_libclocale.h"
 #include "hibr_test_libhibr.h"
+#include "hibr_test_libuna.h"
 #include "hibr_test_macros.h"
 #include "hibr_test_memory.h"
 #include "hibr_test_unused.h"
 
+#include "../libhibr/hibr_compressed_page_data.h"
 #include "../libhibr/libhibr_compressed_page_data.h"
 
 #if defined( __GNUC__ ) && !defined( LIBHIBR_DLL_IMPORT )
@@ -270,6 +275,700 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libhibr_compressed_page_data_read_header function
+ * Returns 1 if successful or 0 if not
+ */
+int hibr_test_compressed_page_data_read_header(
+      void )
+{
+	uint8_t fixture[ 4640 ];
+
+	libhibr_compressed_page_data_t *compressed_page_data  = NULL;
+	libbfio_handle_t *file_io_handle                      = NULL;
+	libcerror_error_t *error                              = NULL;
+	int result                                            = 0;
+
+	/* Test error cases
+	 */
+	result = libhibr_compressed_page_data_read_header(
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = hibr_test_create_compressed_page_data_fixture(
+	          fixture,
+	          sizeof( fixture ),
+	          1,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = hibr_test_open_file_io_handle(
+	          &file_io_handle,
+	          fixture,
+	          sizeof( fixture ),
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_compressed_page_data_initialize(
+	          &compressed_page_data,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "compressed_page_data",
+	 compressed_page_data );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_compressed_page_data_read_header(
+	          compressed_page_data,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	HIBR_TEST_ASSERT_EQUAL_UINT8(
+	 "number_of_pages",
+	 compressed_page_data->number_of_pages,
+	 1 );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "compressed_data_size",
+	 compressed_page_data->compressed_data_size,
+	 (size_t) 4608 );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "padding_size",
+	 compressed_page_data->padding_size,
+	 (size_t) 0 );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "data_size",
+	 compressed_page_data->data_size,
+	 (size_t) 4096 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "data",
+	 compressed_page_data->data );
+
+	/* Test signature mismatch
+	 */
+	( ( hibr_compressed_page_data_header_t * ) fixture )->signature[ 0 ] = 0x00;
+
+	result = libhibr_compressed_page_data_read_header(
+	          compressed_page_data,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	( ( hibr_compressed_page_data_header_t * ) fixture )->signature[ 0 ] = 0x81;
+
+	/* Test error cases
+	 */
+	result = hibr_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = hibr_test_open_file_io_handle(
+	          &file_io_handle,
+	          fixture,
+	          16,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_compressed_page_data_read_header(
+	          compressed_page_data,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = hibr_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = hibr_test_open_file_io_handle(
+	          &file_io_handle,
+	          fixture,
+	          sizeof( fixture ),
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_compressed_page_data_read_header(
+	          compressed_page_data,
+	          file_io_handle,
+	          sizeof( fixture ),
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = hibr_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_compressed_page_data_free(
+	          &compressed_page_data,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "compressed_page_data",
+	 compressed_page_data );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( compressed_page_data != NULL )
+	{
+		libhibr_compressed_page_data_free(
+		 &compressed_page_data,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libhibr_compressed_page_data_read_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int hibr_test_compressed_page_data_read_file_io_handle(
+      void )
+{
+	uint8_t fixture[ 9280 ];
+
+	libhibr_compressed_page_data_t *compressed_page_data  = NULL;
+	libbfio_handle_t *file_io_handle                      = NULL;
+	libcerror_error_t *error                              = NULL;
+	size_t data_iterator                                  = 0;
+	int result                                            = 0;
+
+#if defined( HAVE_HIBR_TEST_MEMORY )
+	int number_of_malloc_fail_tests  = 2;
+	int test_number                  = 0;
+#endif
+
+	/* Test error cases
+	 */
+	result = libhibr_compressed_page_data_read_file_io_handle(
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = hibr_test_create_compressed_page_data_fixture(
+	          fixture,
+	          sizeof( fixture ),
+	          1,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = hibr_test_create_compressed_page_data_fixture(
+	          &( fixture[ 4640 ] ),
+	          4640,
+	          1,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = hibr_test_open_file_io_handle(
+	          &file_io_handle,
+	          fixture,
+	          sizeof( fixture ),
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_compressed_page_data_initialize(
+	          &compressed_page_data,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "compressed_page_data",
+	 compressed_page_data );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_compressed_page_data_read_file_io_handle(
+	          compressed_page_data,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	HIBR_TEST_ASSERT_EQUAL_UINT8(
+	 "number_of_pages",
+	 compressed_page_data->number_of_pages,
+	 1 );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "compressed_data_size",
+	 compressed_page_data->compressed_data_size,
+	 (size_t) 4608 );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "padding_size",
+	 compressed_page_data->padding_size,
+	 (size_t) 0 );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "data_size",
+	 compressed_page_data->data_size,
+	 (size_t) 4096 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 compressed_page_data->data );
+
+	for( data_iterator = 0;
+	     data_iterator < 4096;
+	     data_iterator++ )
+	{
+		HIBR_TEST_ASSERT_EQUAL_UINT8(
+		 "data",
+		 compressed_page_data->data[ data_iterator ],
+		 (uint8_t) ( data_iterator & 0xff ) );
+	}
+	result = libhibr_compressed_page_data_read_file_io_handle(
+	          compressed_page_data,
+	          file_io_handle,
+	          4640,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	HIBR_TEST_ASSERT_EQUAL_UINT8(
+	 "number_of_pages",
+	 compressed_page_data->number_of_pages,
+	 1 );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "data_size",
+	 compressed_page_data->data_size,
+	 (size_t) 4096 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 compressed_page_data->data );
+
+	for( data_iterator = 0;
+	     data_iterator < 4096;
+	     data_iterator++ )
+	{
+		HIBR_TEST_ASSERT_EQUAL_UINT8(
+		 "data",
+		 compressed_page_data->data[ data_iterator ],
+		 (uint8_t) ( data_iterator & 0xff ) );
+	}
+	/* Test error cases
+	 */
+	( ( hibr_compressed_page_data_header_t * ) fixture )->signature[ 0 ] = 0x00;
+
+	result = libhibr_compressed_page_data_read_file_io_handle(
+	          compressed_page_data,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	( ( hibr_compressed_page_data_header_t * ) fixture )->signature[ 0 ] = 0x81;
+
+	result = hibr_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = hibr_test_open_file_io_handle(
+	          &file_io_handle,
+	          fixture,
+	          132,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_compressed_page_data_read_file_io_handle(
+	          compressed_page_data,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = hibr_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = hibr_test_open_file_io_handle(
+	          &file_io_handle,
+	          fixture,
+	          sizeof( fixture ),
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_HIBR_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libhibr_compressed_page_data_read_file_io_handle with malloc failing
+		 */
+		hibr_test_malloc_attempts_before_fail = test_number;
+
+		result = libhibr_compressed_page_data_read_file_io_handle(
+		          compressed_page_data,
+		          file_io_handle,
+		          0,
+		          &error );
+
+		if( hibr_test_malloc_attempts_before_fail != -1 )
+		{
+			hibr_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			HIBR_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HIBR_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_HIBR_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = hibr_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_compressed_page_data_free(
+	          &compressed_page_data,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "compressed_page_data",
+	 compressed_page_data );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( compressed_page_data != NULL )
+	{
+		libhibr_compressed_page_data_free(
+		 &compressed_page_data,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBHIBR_DLL_IMPORT ) */
 
 /* The main program
@@ -297,9 +996,13 @@ int main(
 	 "libhibr_compressed_page_data_free",
 	 hibr_test_compressed_page_data_free );
 
-	/* TODO: add tests for libhibr_compressed_page_data_read_header */
+	HIBR_TEST_RUN(
+	 "libhibr_compressed_page_data_read_header",
+	 hibr_test_compressed_page_data_read_header );
 
-	/* TODO: add tests for libhibr_compressed_page_data_read */
+	HIBR_TEST_RUN(
+	 "libhibr_compressed_page_data_read_file_io_handle",
+	 hibr_test_compressed_page_data_read_file_io_handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBHIBR_DLL_IMPORT ) */
 

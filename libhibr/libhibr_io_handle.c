@@ -842,7 +842,7 @@ int libhibr_io_handle_read_compressed_page_data(
 	if( libhibr_compressed_page_data_read_file_io_handle(
 	     compressed_page_data,
 	     file_io_handle,
-             element_data_offset,
+	     element_data_offset,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
