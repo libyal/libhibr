@@ -1,6 +1,9 @@
 TODO
 * update manuals
 
+20261212
+* improved OSS-Fuzz coverage: added seed file generation and seed files for the file_fuzzer and made the file_fuzzer read the (media) data
+
 20141129
 * see `git log' for more recent change log
 * code clean up and changes for project move

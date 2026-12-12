@@ -44,11 +44,16 @@ int libhibr_file_open_file_io_handle(
 #endif /* !defined( LIBHIBR_HAVE_BFIO ) */
 
 int LLVMFuzzerTestOneInput(
-     const uint8_t *data,
-     size_t size )
+      const uint8_t *data,
+      size_t size )
 {
+	uint8_t buffer[ 512 ];
 	libbfio_handle_t *file_io_handle = NULL;
 	libhibr_file_t *file             = NULL;
+	off64_t media_offset              = 0;
+	size64_t media_size               = 0;
+	off64_t value_offset              = 0;
+	int read_iterator                 = 0;
 
 	if( libbfio_memory_range_initialize(
 	     &file_io_handle,
@@ -78,6 +83,52 @@ int LLVMFuzzerTestOneInput(
 	{
 		goto on_error_libhibr;
 	}
+	if( libhibr_file_get_media_size(
+	     file,
+	     &media_size,
+	     NULL ) == 1 )
+	{
+		/* Read the (media) data, which decompresses the compressed page
+		 * data on demand
+		 */
+		for( read_iterator = 0;
+		     read_iterator < 128;
+		     read_iterator++ )
+		{
+			if( media_offset >= media_size )
+			{
+				break;
+			}
+			if( libhibr_file_read_buffer_at_offset(
+			     file,
+			     buffer,
+			     sizeof( buffer ),
+			     media_offset,
+			     NULL ) == -1 )
+			{
+				goto on_error_libhibr;
+			}
+			media_offset += 497;
+		}
+	}
+	if( libhibr_file_read_buffer(
+	     file,
+	     buffer,
+	     sizeof( buffer ),
+	     NULL ) == -1 )
+	{
+		goto on_error_libhibr;
+	}
+	libhibr_file_seek_offset(
+	      file,
+	      0,
+	      SEEK_SET,
+	      NULL );
+	libhibr_file_get_offset(
+	      file,
+	      &value_offset,
+	      NULL );
+
 	libhibr_file_close(
 	 file,
 	 NULL );
@@ -96,4 +147,3 @@ on_error_libbfio:
 }
 
 } /* extern "C" */
-
