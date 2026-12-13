@@ -26,8 +26,8 @@
  */
 extern "C" {
 
-#include "ossfuzz_libhibr.h"
 #include "ossfuzz_libbfio.h"
+#include "ossfuzz_libhibr.h"
 
 #if !defined( LIBHIBR_HAVE_BFIO )
 
@@ -48,12 +48,13 @@ int LLVMFuzzerTestOneInput(
       size_t size )
 {
 	uint8_t buffer[ 512 ];
+
 	libbfio_handle_t *file_io_handle = NULL;
 	libhibr_file_t *file             = NULL;
-	off64_t media_offset              = 0;
-	size64_t media_size               = 0;
-	off64_t value_offset              = 0;
-	int read_iterator                 = 0;
+	off64_t media_offset             = 0;
+	off64_t value_offset             = 0;
+	size64_t media_size              = 0;
+	int read_iterator                = 0;
 
 	if( libbfio_memory_range_initialize(
 	     &file_io_handle,
@@ -95,7 +96,7 @@ int LLVMFuzzerTestOneInput(
 		     read_iterator < 128;
 		     read_iterator++ )
 		{
-			if( media_offset >= media_size )
+			if( (size64_t) media_offset >= media_size )
 			{
 				break;
 			}
@@ -120,14 +121,14 @@ int LLVMFuzzerTestOneInput(
 		goto on_error_libhibr;
 	}
 	libhibr_file_seek_offset(
-	      file,
-	      0,
-	      SEEK_SET,
-	      NULL );
+	 file,
+	 0,
+	 SEEK_SET,
+	 NULL );
 	libhibr_file_get_offset(
-	      file,
-	      &value_offset,
-	      NULL );
+	 file,
+	 &value_offset,
+	 NULL );
 
 	libhibr_file_close(
 	 file,

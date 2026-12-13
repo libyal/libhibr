@@ -92,7 +92,12 @@ int libhibr_compressed_page_data_initialize(
 		 "%s: unable to clear compressed page data.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *compressed_page_data );
+
+		*compressed_page_data = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -151,7 +156,7 @@ int libhibr_compressed_page_data_read_header(
      off64_t file_offset,
      libcerror_error_t **error )
 {
-	hibr_compressed_page_data_header_t header;
+	uint8_t header_data[ sizeof( hibr_compressed_page_data_header_t ) ];
 
 	static char *function         = "libhibr_compressed_page_data_read_header";
 	ssize_t read_count            = 0;
@@ -180,7 +185,7 @@ int libhibr_compressed_page_data_read_header(
 #endif
 	read_count = libbfio_handle_read_buffer_at_offset(
 	              file_io_handle,
-	              (uint8_t *) &header,
+	              header_data,
 	              sizeof( hibr_compressed_page_data_header_t ),
 	              file_offset,
 	              error );
@@ -205,22 +210,22 @@ int libhibr_compressed_page_data_read_header(
 		 "%s: compressed page data header data:\n",
 		 function );
 		libcnotify_print_data(
-		 (uint8_t *) &header,
+		 header_data,
 		 sizeof( hibr_compressed_page_data_header_t ),
 		 0 );
 	}
 #endif
 	if( memory_compare(
-	     header.signature,
+	     ( (hibr_compressed_page_data_header_t *) header_data )->signature,
 	     hibr_compressed_page_data_signature,
 	     8 ) != 0 )
 	{
 		return( 0 );
 	}
-	compressed_page_data->number_of_pages = header.number_of_pages;
+	compressed_page_data->number_of_pages = ( (hibr_compressed_page_data_header_t *) header_data )->number_of_pages;
 
 	byte_stream_copy_to_uint32_little_endian(
-	 header.compressed_data_size,
+	 ( (hibr_compressed_page_data_header_t *) header_data )->compressed_data_size,
 	 compressed_data_size );
 
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -229,14 +234,14 @@ int libhibr_compressed_page_data_read_header(
 		libcnotify_printf(
 		 "%s: signature\t\t\t: \\x%02" PRIx8 "\\x%02" PRIx8 "%c%c%c%c%c%c\n",
 		 function,
-		 header.signature[ 0 ],
-		 header.signature[ 1 ],
-		 header.signature[ 2 ],
-		 header.signature[ 3 ],
-		 header.signature[ 4 ],
-		 header.signature[ 5 ],
-		 header.signature[ 6 ],
-		 header.signature[ 7 ] );
+		 ( (hibr_compressed_page_data_header_t *) header_data )->signature[ 0 ],
+		 ( (hibr_compressed_page_data_header_t *) header_data )->signature[ 1 ],
+		 ( (hibr_compressed_page_data_header_t *) header_data )->signature[ 2 ],
+		 ( (hibr_compressed_page_data_header_t *) header_data )->signature[ 3 ],
+		 ( (hibr_compressed_page_data_header_t *) header_data )->signature[ 4 ],
+		 ( (hibr_compressed_page_data_header_t *) header_data )->signature[ 5 ],
+		 ( (hibr_compressed_page_data_header_t *) header_data )->signature[ 6 ],
+		 ( (hibr_compressed_page_data_header_t *) header_data )->signature[ 7 ] );
 
 		libcnotify_printf(
 		 "%s: number of pages\t\t: %" PRIu8 "\n",
@@ -247,14 +252,16 @@ int libhibr_compressed_page_data_read_header(
 		 "%s: unknown1:\n",
 		 function );
 		libcnotify_print_data(
-		 header.unknown1,
+		 ( (hibr_compressed_page_data_header_t *) header_data )->unknown1,
 		 19,
 		 0 );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	compressed_page_data->number_of_pages += 1;
 
-/* TODO validate size ? */
+	/* TODO validate size ?
+	 */
 	compressed_data_size >>= 2;
 	compressed_data_size  += 1;
 
@@ -266,24 +273,25 @@ int libhibr_compressed_page_data_read_header(
 	{
 		compressed_page_data->padding_size = 8 - compressed_page_data->padding_size;
 	}
-/* TODO move page size into IO handle */
+	/* TODO move page size into IO handle
+	 */
 	compressed_page_data->data_size = (size_t) compressed_page_data->number_of_pages * 4096;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: data size\t\t\t: %" PRIzd "\n",
+		 "%s: data size\t\t\t: %" PRIzu "\n",
 		 function,
 		 compressed_page_data->data_size );
 
 		libcnotify_printf(
-		 "%s: compressed data size\t\t: %" PRIzd "\n",
+		 "%s: compressed data size\t\t: %" PRIzu "\n",
 		 function,
 		 compressed_page_data->compressed_data_size );
 
 		libcnotify_printf(
-		 "%s: padding size\t\t\t: %" PRIzd "\n",
+		 "%s: padding size\t\t\t: %" PRIzu "\n",
 		 function,
 		 compressed_page_data->padding_size );
 
@@ -295,7 +303,7 @@ int libhibr_compressed_page_data_read_header(
 	return( 1 );
 }
 
-/* Reads compressed page data header
+/* Reads compressed page data
  * Returns 1 if successful or -1 on error
  */
 int libhibr_compressed_page_data_read_file_io_handle(
@@ -389,7 +397,8 @@ int libhibr_compressed_page_data_read_file_io_handle(
 
 		compressed_page_data->data = NULL;
 	}
-/* TODO check compressed_page_data->data_size */
+	/* TODO check compressed_page_data->data_size
+	 */
 	compressed_page_data->data = (uint8_t *) memory_allocate(
 	                                          sizeof( uint8_t ) * compressed_page_data->data_size );
 

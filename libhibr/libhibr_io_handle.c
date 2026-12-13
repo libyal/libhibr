@@ -95,7 +95,12 @@ int libhibr_io_handle_initialize(
 		 "%s: unable to clear IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *io_handle );
+
+		*io_handle = NULL;
+
+		return( -1 );
 	}
 	( *io_handle )->page_size = 4096;
 
@@ -256,7 +261,8 @@ int libhibr_io_handle_read_memory_image_information(
 
 		goto on_error;
 	}
-/* TODO do empty page test */
+	/* TODO do empty page test
+	 */
 
 	byte_stream_copy_to_uint32_little_endian(
 	 ( (hibr_memory_image_information_t *) page_data )->size,
@@ -490,18 +496,18 @@ int libhibr_io_handle_read_memory_image_information(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libfdatetime_filetime_copy_to_utf16_string(
-				  filetime,
-				  (uint16_t *) filetime_string,
-				  32,
-				  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-				  error );
+			          filetime,
+			          (uint16_t *) filetime_string,
+			          32,
+			          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+			          error );
 #else
 			result = libfdatetime_filetime_copy_to_utf8_string(
-				  filetime,
-				  (uint8_t *) filetime_string,
-				  32,
-				  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-				  error );
+			          filetime,
+			          (uint8_t *) filetime_string,
+			          32,
+			          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -746,7 +752,7 @@ int libhibr_io_handle_read_memory_image_information(
 				 "\n" );
 			}
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	else if( libcnotify_verbose != 0 )
@@ -760,12 +766,15 @@ int libhibr_io_handle_read_memory_image_information(
 		 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 	}
 #endif
-/* TODO print trailing data */
+	/* TODO print trailing data
+	 */
 
-/* TODO page size sanity check */
+	/* TODO page size sanity check
+	 */
 	io_handle->page_size = (size_t) page_size;
 
-/* TODO memory blocks page number sanity check */
+	/* TODO memory blocks page number sanity check
+	 */
 
 	memory_free(
 	 page_data );
@@ -810,10 +819,10 @@ int libhibr_io_handle_read_compressed_page_data(
 	libhibr_compressed_page_data_t *compressed_page_data = NULL;
 	static char *function                                = "libhibr_io_handle_read_compressed_page_data";
 
-	LIBHIBR_UNREFERENCED_PARAMETER( io_handle );
-	LIBHIBR_UNREFERENCED_PARAMETER( element_data_file_index );
-	LIBHIBR_UNREFERENCED_PARAMETER( element_data_flags );
-	LIBHIBR_UNREFERENCED_PARAMETER( read_flags );
+	LIBHIBR_UNREFERENCED_PARAMETER( io_handle )
+	LIBHIBR_UNREFERENCED_PARAMETER( element_data_file_index )
+	LIBHIBR_UNREFERENCED_PARAMETER( element_data_flags )
+	LIBHIBR_UNREFERENCED_PARAMETER( read_flags )
 
 	if( element_data_size > (size64_t) SSIZE_MAX )
 	{

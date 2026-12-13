@@ -112,7 +112,7 @@ int main( int argc, char * const argv[] )
 		{ 'h', NULL, "shows this help" },
 		{ 'v', NULL, "verbose output to stderr" },
 		{ 'V', NULL, "print version" },
-		{ 0, "source", "the source file" },
+		{ 0, "source", "the source file" }
 	};
 	system_character_t options_string[ 32 ];
 

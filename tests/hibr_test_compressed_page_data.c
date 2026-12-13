@@ -20,6 +20,7 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
 #include <types.h>
 
@@ -400,9 +401,44 @@ int hibr_test_compressed_page_data_read_header(
 	 "data",
 	 compressed_page_data->data );
 
+	/* Test non-zero alignment padding
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_compressed_page_data_header_t *) fixture )->compressed_data_size,
+	 (uint32_t) ( ( 5 - 1 ) << 2 ) );
+
+	result = libhibr_compressed_page_data_read_header(
+	          compressed_page_data,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "compressed_data_size",
+	 compressed_page_data->compressed_data_size,
+	 (size_t) 5 );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "padding_size",
+	 compressed_page_data->padding_size,
+	 (size_t) 3 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_compressed_page_data_header_t *) fixture )->compressed_data_size,
+	 (uint32_t) ( ( 4608 - 1 ) << 2 ) );
+
 	/* Test signature mismatch
 	 */
-	( ( hibr_compressed_page_data_header_t * ) fixture )->signature[ 0 ] = 0x00;
+	( (hibr_compressed_page_data_header_t *) fixture )->signature[ 0 ] = 0x00;
 
 	result = libhibr_compressed_page_data_read_header(
 	          compressed_page_data,
@@ -419,7 +455,7 @@ int hibr_test_compressed_page_data_read_header(
 	 "error",
 	 error );
 
-	( ( hibr_compressed_page_data_header_t * ) fixture )->signature[ 0 ] = 0x81;
+	( (hibr_compressed_page_data_header_t *) fixture )->signature[ 0 ] = 0x81;
 
 	/* Test error cases
 	 */
@@ -586,15 +622,15 @@ int hibr_test_compressed_page_data_read_file_io_handle(
 {
 	uint8_t fixture[ 9280 ];
 
-	libhibr_compressed_page_data_t *compressed_page_data  = NULL;
-	libbfio_handle_t *file_io_handle                      = NULL;
-	libcerror_error_t *error                              = NULL;
-	size_t data_iterator                                  = 0;
-	int result                                            = 0;
+	libhibr_compressed_page_data_t *compressed_page_data = NULL;
+	libbfio_handle_t *file_io_handle                     = NULL;
+	libcerror_error_t *error                             = NULL;
+	size_t data_iterator                                 = 0;
+	int result                                           = 0;
 
 #if defined( HAVE_HIBR_TEST_MEMORY )
-	int number_of_malloc_fail_tests  = 2;
-	int test_number                  = 0;
+	int number_of_malloc_fail_tests                      = 2;
+	int test_number                                      = 0;
 #endif
 
 	/* Test error cases
@@ -773,7 +809,7 @@ int hibr_test_compressed_page_data_read_file_io_handle(
 	}
 	/* Test error cases
 	 */
-	( ( hibr_compressed_page_data_header_t * ) fixture )->signature[ 0 ] = 0x00;
+	( (hibr_compressed_page_data_header_t *) fixture )->signature[ 0 ] = 0x00;
 
 	result = libhibr_compressed_page_data_read_file_io_handle(
 	          compressed_page_data,
@@ -793,7 +829,35 @@ int hibr_test_compressed_page_data_read_file_io_handle(
 	libcerror_error_free(
 	 &error );
 
-	( ( hibr_compressed_page_data_header_t * ) fixture )->signature[ 0 ] = 0x81;
+	( (hibr_compressed_page_data_header_t *) fixture )->signature[ 0 ] = 0x81;
+
+	/* Test decompression failure with truncated compressed data size
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_compressed_page_data_header_t *) fixture )->compressed_data_size,
+	 (uint32_t) 0 );
+
+	result = libhibr_compressed_page_data_read_file_io_handle(
+	          compressed_page_data,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_compressed_page_data_header_t *) fixture )->compressed_data_size,
+	 (uint32_t) ( ( 4608 - 1 ) << 2 ) );
 
 	result = hibr_test_close_file_io_handle(
 	          &file_io_handle,

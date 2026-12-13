@@ -207,7 +207,7 @@ int libhibr_check_file_signature(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
 		 "%s: unable to free file IO handle.",
 		 function );
 
@@ -314,7 +314,7 @@ int libhibr_check_file_signature_wide(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
 		 "%s: unable to free file IO handle.",
 		 function );
 
@@ -438,7 +438,8 @@ int libhibr_check_file_signature_file_io_handle(
 			goto on_error;
 		}
 	}
-/* TODO check for the other signatures */
+	/* TODO check for the other signatures
+	 */
 	if( memory_compare(
 	     "hibr",
 	     signature,
@@ -453,7 +454,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }

@@ -1,6 +1,6 @@
 # Tests library functions and types.
 
-$LibraryTests = "compressed_page_data compressed_page_map error io_handle notify"
+$LibraryTests = "compressed_page_data compressed_page_map error file io_handle notify support"
 $LibraryTestsWithInput = "file support"
 $OptionSets = "" -split " "
 

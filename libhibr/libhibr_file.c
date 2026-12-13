@@ -99,7 +99,10 @@ int libhibr_file_initialize(
 		 "%s: unable to clear file.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_file );
+
+		return( -1 );
 	}
 	if( libhibr_io_handle_initialize(
 	     &( internal_file->io_handle ),
@@ -133,6 +136,12 @@ int libhibr_file_initialize(
 on_error:
 	if( internal_file != NULL )
 	{
+		if( internal_file->io_handle != NULL )
+		{
+			libhibr_io_handle_free(
+			 &( internal_file->io_handle ),
+			 NULL );
+		}
 		memory_free(
 		 internal_file );
 	}
@@ -479,9 +488,8 @@ int libhibr_file_open_wide(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_OPEN_FAILED,
-		 "%s: unable to open file: %ls.",
-		 function,
-		 filename );
+		 "%s: unable to open file.",
+		 function );
 
 		goto on_error;
 	}
@@ -635,7 +643,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -695,7 +703,8 @@ int libhibr_file_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_file->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -908,7 +917,8 @@ int libhibr_file_open_read(
 
 		goto on_error;
 	}
-/* TODO clone function ? */
+	/* TODO clone function ?
+	 */
 	if( libfdata_list_initialize(
 	     &( internal_file->compressed_page_data_list ),
 	     (intptr_t *) internal_file->io_handle,
@@ -1224,7 +1234,8 @@ ssize_t libhibr_file_read_buffer(
 
 			return( -1 );
 		}
-/* TODO check if page_data_offset is in bounds */
+		/* TODO check if page_data_offset is in bounds
+		 */
 		read_size = compressed_page_data->data_size - page_data_offset;
 
 		if( read_size > ( buffer_size - buffer_offset ) )

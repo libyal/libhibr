@@ -580,16 +580,16 @@ int hibr_test_compressed_page_map_read_file_io_handle(
 {
 	uint8_t page_data[ 4096 ];
 
-	libhibr_compressed_page_map_t *compressed_page_map  = NULL;
-	libhibr_io_handle_t *io_handle                      = NULL;
-	libbfio_handle_t *file_io_handle                    = NULL;
-	libcerror_error_t *error                            = NULL;
-	void *memset_result                                 = NULL;
-	int result                                          = 0;
+	libhibr_compressed_page_map_t *compressed_page_map = NULL;
+	libhibr_io_handle_t *io_handle                     = NULL;
+	libbfio_handle_t *file_io_handle                   = NULL;
+	libcerror_error_t *error                           = NULL;
+	void *memset_result                                = NULL;
+	int result                                         = 0;
 
 #if defined( HAVE_HIBR_TEST_MEMORY )
-	int number_of_malloc_fail_tests  = 1;
-	int test_number                  = 0;
+	int number_of_malloc_fail_tests                    = 1;
+	int test_number                                    = 0;
 #endif
 
 	/* Test error cases
@@ -769,6 +769,29 @@ int hibr_test_compressed_page_map_read_file_io_handle(
 
 	/* Test error cases
 	 */
+	io_handle->file_type = LIBHIBR_FILE_TYPE_UNDEFINED;
+
+	result = libhibr_compressed_page_map_read_file_io_handle(
+	          compressed_page_map,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->file_type = LIBHIBR_FILE_TYPE_WINDOWS_XP_32BIT;
+
 	result = hibr_test_close_file_io_handle(
 	          &file_io_handle,
 	          &error );

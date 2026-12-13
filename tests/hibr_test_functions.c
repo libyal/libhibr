@@ -564,6 +564,8 @@ int hibr_test_close_file_io_handle(
 	return( result );
 }
 
+static const uint8_t hibr_test_compressed_page_data_signature[ 8 ] = { 0x81, 0x81, 'x', 'p', 'r', 'e', 's', 's' };
+
 /* Creates a compressed page data fixture
  * The fixture consists of a compressed page data header, LZXPRESS compressed data
  * that only contains uncompressed (literal) data, and alignment padding
@@ -575,15 +577,14 @@ int hibr_test_create_compressed_page_data_fixture(
      size_t number_of_pages,
      libcerror_error_t **error )
 {
-	static const uint8_t signature[ 8 ]         = { 0x81, 0x81, 'x', 'p', 'r', 'e', 's', 's' };
-	static char *function                       = "hibr_test_create_compressed_page_data_fixture";
-	hibr_compressed_page_data_header_t *header  = NULL;
-	uint8_t *compressed_page_data_stream        = NULL;
-	size_t compressed_data_size                 = 0;
-	size_t padding_size                         = 0;
-	size_t group_iterator                       = 0;
-	size_t value_iterator                       = 0;
-	void *memory_set_result                     = NULL;
+	hibr_compressed_page_data_header_t *header = NULL;
+	uint8_t *compressed_page_data_stream       = NULL;
+	static char *function                      = "hibr_test_create_compressed_page_data_fixture";
+	void *memory_set_result                    = NULL;
+	size_t compressed_data_size                = 0;
+	size_t group_iterator                      = 0;
+	size_t padding_size                        = 0;
+	size_t value_iterator                      = 0;
 
 	if( fixture == NULL )
 	{
@@ -646,12 +647,12 @@ int hibr_test_create_compressed_page_data_fixture(
 
 		return( -1 );
 	}
-	header = ( hibr_compressed_page_data_header_t * ) fixture;
+	header = (hibr_compressed_page_data_header_t *) fixture;
 
 	if( memory_copy(
 	     header->signature,
-	     signature,
-	     sizeof( signature ) ) == NULL )
+	     hibr_test_compressed_page_data_signature,
+	     sizeof( hibr_test_compressed_page_data_signature ) ) == NULL )
 	{
 		libcerror_error_set(
 		 error,

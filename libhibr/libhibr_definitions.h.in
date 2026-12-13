@@ -51,16 +51,19 @@
 enum LIBHIBR_ACCESS_FLAGS
 {
 	LIBHIBR_ACCESS_FLAG_READ				= 0x01,
-/* Reserved: not supported yet */
+	/* Reserved: not supported yet
+	 */
 	LIBHIBR_ACCESS_FLAG_WRITE				= 0x02
 };
 
 /* The file access macros
  */
 #define LIBHIBR_OPEN_READ					( LIBHIBR_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBHIBR_OPEN_WRITE					( LIBHIBR_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBHIBR_OPEN_READ_WRITE					( LIBHIBR_ACCESS_FLAG_READ | LIBHIBR_ACCESS_FLAG_WRITE )
 
 /* The file type definitions
@@ -71,7 +74,7 @@ enum LIBHIBR_FILE_TYPES
 	LIBHIBR_FILE_TYPE_WINDOWS_XP_32BIT,
 	LIBHIBR_FILE_TYPE_WINDOWS_XP_64BIT,
 	LIBHIBR_FILE_TYPE_WINDOWS_7_32BIT,
-	LIBHIBR_FILE_TYPE_WINDOWS_7_64BIT,
+	LIBHIBR_FILE_TYPE_WINDOWS_7_64BIT
 };
 
 #define LIBHIBR_FILE_TYPE_WINDOWS_2003_32BIT			LIBHIBR_FILE_TYPE_WINDOWS_XP_32BIT
@@ -83,5 +86,5 @@ enum LIBHIBR_FILE_TYPES
  */
 #define LIBHIBR_MAXIMUM_CACHE_ENTRIES_COMPRESSED_PAGE_DATA	1024
 
-#endif
+#endif /* !defined( _LIBHIBR_INTERNAL_DEFINITIONS_H ) */
 

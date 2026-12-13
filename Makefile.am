@@ -60,9 +60,9 @@ DISTCLEANFILES = \
 	config.log \
 	libhibr.pc \
 	libhibr.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

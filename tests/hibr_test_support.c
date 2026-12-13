@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -247,10 +248,20 @@ on_error:
 int hibr_test_check_file_signature(
      const system_character_t *source )
 {
+	uint8_t buffer[ 512 ];
 	char narrow_source[ 256 ];
 
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	FILE *file_stream               = NULL;
+	libcerror_error_t *error        = NULL;
+	void *memset_result             = NULL;
+	size_t write_count              = 0;
+	int created_temp_file           = 0;
+	int result                      = 0;
+
+#if defined( HAVE_HIBR_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 6;
+	int test_number                 = 0;
+#endif
 
 	if( source != NULL )
 	{
@@ -286,6 +297,120 @@ int hibr_test_check_file_signature(
 		 "error",
 		 error );
 	}
+	else
+	{
+		/* Create a temporary file with a valid signature
+		 */
+		memset_result = memory_set(
+		                 buffer,
+		                 0,
+		                 sizeof( buffer ) );
+
+		HIBR_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
+
+		buffer[ 0 ] = 'h';
+		buffer[ 1 ] = 'i';
+		buffer[ 2 ] = 'b';
+		buffer[ 3 ] = 'r';
+
+		file_stream = file_stream_open(
+		               "hibr_test_support_signature.tmp",
+		               FILE_STREAM_BINARY_OPEN_WRITE );
+
+		HIBR_TEST_ASSERT_IS_NOT_NULL(
+		 "file_stream",
+		 file_stream );
+
+		created_temp_file = 1;
+
+		write_count = file_stream_write(
+		               file_stream,
+		               buffer,
+		               sizeof( buffer ) );
+
+		HIBR_TEST_ASSERT_EQUAL_SIZE(
+		 "write_count",
+		 write_count,
+		 sizeof( buffer ) );
+
+		result = file_stream_close(
+		          file_stream );
+
+		file_stream = NULL;
+
+		HIBR_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = libhibr_check_file_signature(
+		          "hibr_test_support_signature.tmp",
+		          &error );
+
+		HIBR_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HIBR_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		/* Rewrite temporary file without signature
+		 */
+		buffer[ 0 ] = 0;
+
+		file_stream = file_stream_open(
+		               "hibr_test_support_signature.tmp",
+		               FILE_STREAM_BINARY_OPEN_WRITE );
+
+		HIBR_TEST_ASSERT_IS_NOT_NULL(
+		 "file_stream",
+		 file_stream );
+
+		write_count = file_stream_write(
+		               file_stream,
+		               buffer,
+		               sizeof( buffer ) );
+
+		HIBR_TEST_ASSERT_EQUAL_SIZE(
+		 "write_count",
+		 write_count,
+		 sizeof( buffer ) );
+
+		result = file_stream_close(
+		          file_stream );
+
+		file_stream = NULL;
+
+		HIBR_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = libhibr_check_file_signature(
+		          "hibr_test_support_signature.tmp",
+		          &error );
+
+		HIBR_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		HIBR_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		if( narrow_string_copy(
+		     narrow_source,
+		     "hibr_test_support_signature.tmp",
+		     32 ) == NULL )
+		{
+			goto on_error;
+		}
+	}
 	/* Test error cases
 	 */
 	result = libhibr_check_file_signature(
@@ -320,13 +445,31 @@ int hibr_test_check_file_signature(
 	libcerror_error_free(
 	 &error );
 
-	if( source != NULL )
-	{
+	result = libhibr_check_file_signature(
+	          "hibr_test_nonexistent_file.tmp",
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 #if defined( HAVE_HIBR_TEST_MEMORY )
 
-		/* Test libhibr_check_file_signature with malloc failing in libbfio_file_initialize
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libhibr_check_file_signature with malloc failing
 		 */
-		hibr_test_malloc_attempts_before_fail = 0;
+		hibr_test_malloc_attempts_before_fail = test_number;
 
 		result = libhibr_check_file_signature(
 		          narrow_source,
@@ -350,11 +493,27 @@ int hibr_test_check_file_signature(
 			libcerror_error_free(
 			 &error );
 		}
+	}
 #endif /* defined( HAVE_HIBR_TEST_MEMORY ) */
+
+	if( created_temp_file != 0 )
+	{
+		remove(
+		 "hibr_test_support_signature.tmp" );
 	}
 	return( 1 );
 
 on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	if( created_temp_file != 0 )
+	{
+		remove(
+		 "hibr_test_support_signature.tmp" );
+	}
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -371,10 +530,20 @@ on_error:
 int hibr_test_check_file_signature_wide(
      const system_character_t *source )
 {
+	uint8_t buffer[ 512 ];
 	wchar_t wide_source[ 256 ];
 
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	FILE *file_stream               = NULL;
+	libcerror_error_t *error        = NULL;
+	void *memset_result             = NULL;
+	size_t write_count              = 0;
+	int created_temp_file           = 0;
+	int result                      = 0;
+
+#if defined( HAVE_HIBR_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 6;
+	int test_number                 = 0;
+#endif
 
 	if( source != NULL )
 	{
@@ -410,6 +579,120 @@ int hibr_test_check_file_signature_wide(
 		 "error",
 		 error );
 	}
+	else
+	{
+		/* Create a temporary file with a valid signature
+		 */
+		memset_result = memory_set(
+		                 buffer,
+		                 0,
+		                 sizeof( buffer ) );
+
+		HIBR_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
+
+		buffer[ 0 ] = 'h';
+		buffer[ 1 ] = 'i';
+		buffer[ 2 ] = 'b';
+		buffer[ 3 ] = 'r';
+
+		file_stream = file_stream_open(
+		               "hibr_test_support_signature_wide.tmp",
+		               FILE_STREAM_BINARY_OPEN_WRITE );
+
+		HIBR_TEST_ASSERT_IS_NOT_NULL(
+		 "file_stream",
+		 file_stream );
+
+		created_temp_file = 1;
+
+		write_count = file_stream_write(
+		               file_stream,
+		               buffer,
+		               sizeof( buffer ) );
+
+		HIBR_TEST_ASSERT_EQUAL_SIZE(
+		 "write_count",
+		 write_count,
+		 sizeof( buffer ) );
+
+		result = file_stream_close(
+		          file_stream );
+
+		file_stream = NULL;
+
+		HIBR_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = libhibr_check_file_signature_wide(
+		          L"hibr_test_support_signature_wide.tmp",
+		          &error );
+
+		HIBR_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HIBR_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		/* Rewrite temporary file without signature
+		 */
+		buffer[ 0 ] = 0;
+
+		file_stream = file_stream_open(
+		               "hibr_test_support_signature_wide.tmp",
+		               FILE_STREAM_BINARY_OPEN_WRITE );
+
+		HIBR_TEST_ASSERT_IS_NOT_NULL(
+		 "file_stream",
+		 file_stream );
+
+		write_count = file_stream_write(
+		               file_stream,
+		               buffer,
+		               sizeof( buffer ) );
+
+		HIBR_TEST_ASSERT_EQUAL_SIZE(
+		 "write_count",
+		 write_count,
+		 sizeof( buffer ) );
+
+		result = file_stream_close(
+		          file_stream );
+
+		file_stream = NULL;
+
+		HIBR_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = libhibr_check_file_signature_wide(
+		          L"hibr_test_support_signature_wide.tmp",
+		          &error );
+
+		HIBR_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		HIBR_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		if( wide_string_copy(
+		     wide_source,
+		     L"hibr_test_support_signature_wide.tmp",
+		     37 ) == NULL )
+		{
+			goto on_error;
+		}
+	}
 	/* Test error cases
 	 */
 	result = libhibr_check_file_signature_wide(
@@ -444,13 +727,31 @@ int hibr_test_check_file_signature_wide(
 	libcerror_error_free(
 	 &error );
 
-	if( source != NULL )
-	{
+	result = libhibr_check_file_signature_wide(
+	          L"hibr_test_nonexistent_file.tmp",
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 #if defined( HAVE_HIBR_TEST_MEMORY )
 
-		/* Test libhibr_check_file_signature_wide with malloc failing in libbfio_file_initialize
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libhibr_check_file_signature_wide with malloc failing
 		 */
-		hibr_test_malloc_attempts_before_fail = 0;
+		hibr_test_malloc_attempts_before_fail = test_number;
 
 		result = libhibr_check_file_signature_wide(
 		          wide_source,
@@ -474,11 +775,27 @@ int hibr_test_check_file_signature_wide(
 			libcerror_error_free(
 			 &error );
 		}
+	}
 #endif /* defined( HAVE_HIBR_TEST_MEMORY ) */
+
+	if( created_temp_file != 0 )
+	{
+		remove(
+		 "hibr_test_support_signature_wide.tmp" );
 	}
 	return( 1 );
 
 on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	if( created_temp_file != 0 )
+	{
+		remove(
+		 "hibr_test_support_signature_wide.tmp" );
+	}
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -733,6 +1050,256 @@ int hibr_test_check_file_signature_file_io_handle(
 	 "result",
 	 result,
 	 0 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check file signature with valid signature in open handle
+	 */
+	empty_block[ 8192 - 512 ]     = 'h';
+	empty_block[ 8192 - 512 + 1 ] = 'i';
+	empty_block[ 8192 - 512 + 2 ] = 'b';
+	empty_block[ 8192 - 512 + 3 ] = 'r';
+
+	result = hibr_test_open_file_io_handle(
+	          &file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 8192,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = hibr_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check file signature with unopened memory range handle
+	 */
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 8192,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check file signature with unopened memory range handle too small
+	 */
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 1,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check file signature with unopened file handle that cannot open
+	 */
+	result = libbfio_file_initialize(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_file_set_name(
+	          file_io_handle,
+	          "hibr_test_nonexistent_file.tmp",
+	          31,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
 
 	HIBR_TEST_ASSERT_IS_NULL(
 	 "error",

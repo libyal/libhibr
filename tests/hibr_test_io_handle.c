@@ -414,15 +414,15 @@ int hibr_test_io_handle_read_memory_image_information(
 {
 	uint8_t page_data[ 4096 ];
 
-	libhibr_io_handle_t *io_handle    = NULL;
-	libbfio_handle_t *file_io_handle  = NULL;
-	libcerror_error_t *error          = NULL;
-	void *memset_result               = NULL;
-	int result                        = 0;
+	libhibr_io_handle_t *io_handle   = NULL;
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
+	void *memset_result              = NULL;
+	int result                       = 0;
 
 #if defined( HAVE_HIBR_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
-	int test_number                 = 0;
+	int number_of_malloc_fail_tests  = 1;
+	int test_number                  = 0;
 #endif
 
 	/* Test error cases
@@ -447,9 +447,9 @@ int hibr_test_io_handle_read_memory_image_information(
 	/* Test regular cases
 	 */
 	memset_result = memory_set(
-	               page_data,
-	               0,
-	               sizeof( page_data ) );
+	                 page_data,
+	                 0,
+	                 sizeof( page_data ) );
 
 	HIBR_TEST_ASSERT_IS_NOT_NULL(
 	 "memset_result",
@@ -519,6 +519,142 @@ int hibr_test_io_handle_read_memory_image_information(
 	 "file_type",
 	 io_handle->file_type,
 	 LIBHIBR_FILE_TYPE_WINDOWS_XP_32BIT );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "page_size",
+	 io_handle->page_size,
+	 (size_t) 4096 );
+
+	result = libhibr_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "io_handle",
+	 io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test the Windows XP 64bit memory image information
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_memory_image_information_winxp_64bit_t *) page_data )->size,
+	 sizeof( hibr_memory_image_information_winxp_64bit_t ) );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_memory_image_information_winxp_64bit_t *) page_data )->page_size,
+	 4096 );
+
+	result = libhibr_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "io_handle",
+	 io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_io_handle_read_memory_image_information(
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "file_type",
+	 io_handle->file_type,
+	 LIBHIBR_FILE_TYPE_WINDOWS_XP_64BIT );
+
+	HIBR_TEST_ASSERT_EQUAL_SIZE(
+	 "page_size",
+	 io_handle->page_size,
+	 (size_t) 4096 );
+
+	result = libhibr_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "io_handle",
+	 io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test the Windows 7 32bit memory image information
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_memory_image_information_win7_32bit_t *) page_data )->size,
+	 sizeof( hibr_memory_image_information_win7_32bit_t ) );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_memory_image_information_win7_32bit_t *) page_data )->page_size,
+	 4096 );
+
+	result = libhibr_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NOT_NULL(
+	 "io_handle",
+	 io_handle );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhibr_io_handle_read_memory_image_information(
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HIBR_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	HIBR_TEST_ASSERT_EQUAL_INT(
+	 "file_type",
+	 io_handle->file_type,
+	 LIBHIBR_FILE_TYPE_WINDOWS_7_32BIT );
 
 	HIBR_TEST_ASSERT_EQUAL_SIZE(
 	 "page_size",
@@ -958,19 +1094,19 @@ int hibr_test_io_handle_read_compressed_page_data(
 {
 	uint8_t fixture[ 4640 ];
 
-	libbfio_handle_t *file_io_handle                      = NULL;
-	libcerror_error_t *error                              = NULL;
-	libfcache_cache_t *cache                              = NULL;
-	libfdata_list_t *list                                 = NULL;
-	libhibr_compressed_page_data_t *compressed_page_data  = NULL;
-	intptr_t *element_value                               = NULL;
-	size_t data_iterator                                  = 0;
-	int element_index                                     = 0;
-	int result                                            = 0;
+	libbfio_handle_t *file_io_handle                     = NULL;
+	libcerror_error_t *error                             = NULL;
+	libfcache_cache_t *cache                             = NULL;
+	libfdata_list_t *list                                = NULL;
+	libhibr_compressed_page_data_t *compressed_page_data = NULL;
+	intptr_t *element_value                              = NULL;
+	size_t data_iterator                                 = 0;
+	int element_index                                    = 0;
+	int result                                           = 0;
 
 #if defined( HAVE_HIBR_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
-	int test_number                 = 0;
+	int number_of_malloc_fail_tests                      = 1;
+	int test_number                                      = 0;
 #endif
 
 	/* Test error cases

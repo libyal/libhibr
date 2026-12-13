@@ -130,7 +130,6 @@ hibr_test_io_handle_SOURCES = \
 
 hibr_test_io_handle_LDADD = \
 	@LIBBFIO_LIBADD@ \
-	@LIBFCACHE_LIBADD@ \
 	@LIBFDATA_LIBADD@ \
 	@LIBFCACHE_LIBADD@ \
 	@LIBUNA_LIBADD@ \
@@ -248,6 +247,7 @@ CLEANFILES = \
 	$(check_AUTOTESTS) \
 	*.exe \
 	*.tmp \
+	hibr_test_*.tmp \
 	notify_stream.log \
 	test_inputs_*.at
 

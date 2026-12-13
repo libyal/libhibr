@@ -92,9 +92,15 @@ int libhibr_compressed_page_map_initialize(
 		 "%s: unable to clear compressed page map.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *compressed_page_map );
+
+		*compressed_page_map = NULL;
+
+		return( -1 );
 	}
-/* TODO initialize array */
+	/* TODO initialize array
+	 */
 	return( 1 );
 
 on_error:
@@ -131,7 +137,8 @@ int libhibr_compressed_page_map_free(
 	}
 	if( *compressed_page_map != NULL )
 	{
-/* TODO clear array */
+		/* TODO clear array
+		 */
 		memory_free(
 		 *compressed_page_map );
 
@@ -275,7 +282,7 @@ int libhibr_compressed_page_map_read_data(
 		 "%s: next page number\t\t\t: %" PRIu32 " (offset: 0x%08" PRIx64 ")\n",
 		 function,
 		 compressed_page_map->next_page_number,
-		 compressed_page_map->next_page_number * io_handle->page_size );
+		 (uint64_t) compressed_page_map->next_page_number * (uint64_t) io_handle->page_size );
 
 		if( io_handle->file_type == LIBHIBR_FILE_TYPE_WINDOWS_7_64BIT )
 		{
@@ -315,7 +322,8 @@ int libhibr_compressed_page_map_read_data(
 		libcnotify_printf(
 		 "\n" );
 	}
-/* TODO */
+	/* TODO
+	 */
 	data_size = sizeof( hibr_compressed_page_map_header_win7_sp1_64bit_t )
 	          + ( number_of_entries * sizeof( hibr_compressed_page_map_entry_t ) );
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
