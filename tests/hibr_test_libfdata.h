@@ -28,10 +28,14 @@
  */
 #if defined( HAVE_LOCAL_LIBFDATA )
 
+#include <libfdata_area.h>
 #include <libfdata_definitions.h>
 #include <libfdata_list.h>
 #include <libfdata_list_element.h>
+#include <libfdata_range_list.h>
+#include <libfdata_stream.h>
 #include <libfdata_types.h>
+#include <libfdata_vector.h>
 
 #else
 
@@ -47,3 +51,4 @@
 #endif /* defined( HAVE_LOCAL_LIBFDATA ) */
 
 #endif /* !defined( _HIBR_TEST_LIBFDATA_H ) */
+

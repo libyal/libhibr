@@ -68,7 +68,7 @@ struct libhibr_internal_file
 	 */
 	off64_t current_offset;
 
-	/* Value to indicate if abort was signalled
+	/* Value to indicate if abort was signaled
 	 */
 	int abort;
 };
