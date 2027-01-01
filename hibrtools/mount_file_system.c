@@ -213,6 +213,13 @@ int mount_file_system_initialize(
 on_error:
 	if( *file_system != NULL )
 	{
+		if( ( *file_system )->files_array != NULL )
+		{
+			libcdata_array_free(
+			 &( ( *file_system )->files_array ),
+			 NULL,
+			 NULL );
+		}
 		memory_free(
 		 *file_system );
 
@@ -814,7 +821,7 @@ int mount_file_system_get_path_from_file_index(
 
 		return( -1 );
 	}
-        required_path_size = file_system->path_prefix_size;
+	required_path_size = file_system->path_prefix_size;
 
 	file_number = file_index + 1;
 

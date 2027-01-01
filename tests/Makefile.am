@@ -1,3 +1,5 @@
+AUTOMAKE_OPTIONS = subdir-objects
+
 AM_CPPFLAGS = \
 	-I../include -I$(top_srcdir)/include \
 	-I../common -I$(top_srcdir)/common \
@@ -28,11 +30,19 @@ check_AUTOTESTS = \
 check_PROGRAMS = \
 	hibr_test_compressed_page_data \
 	hibr_test_compressed_page_map \
+	hibr_test_debug \
 	hibr_test_error \
 	hibr_test_file \
 	hibr_test_io_handle \
 	hibr_test_notify \
-	hibr_test_support
+	hibr_test_support \
+	hibr_test_tools_getopt \
+	hibr_test_tools_info_handle \
+	hibr_test_tools_mount_file_entry \
+	hibr_test_tools_mount_file_system \
+	hibr_test_tools_mount_handle \
+	hibr_test_tools_output \
+	hibr_test_tools_signal
 
 hibr_test_compressed_page_data_SOURCES = \
 	hibr_test_compressed_page_data.c \
@@ -67,6 +77,25 @@ hibr_test_compressed_page_map_SOURCES = \
 	hibr_test_unused.h
 
 hibr_test_compressed_page_map_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libhibr/libhibr.la \
+	@LIBCERROR_LIBADD@
+
+hibr_test_debug_SOURCES = \
+	hibr_test_debug.c \
+	hibr_test_functions.c hibr_test_functions.h \
+	hibr_test_libbfio.h \
+	hibr_test_libcerror.h \
+	hibr_test_libclocale.h \
+	hibr_test_libhibr.h \
+	hibr_test_libuna.h \
+	hibr_test_macros.h \
+	hibr_test_unused.h
+
+hibr_test_debug_LDADD = \
 	@LIBBFIO_LIBADD@ \
 	@LIBUNA_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
@@ -140,6 +169,7 @@ hibr_test_io_handle_LDADD = \
 	@LIBCERROR_LIBADD@
 
 hibr_test_notify_SOURCES = \
+	hibr_test_function_hooks.c hibr_test_function_hooks.h \
 	hibr_test_libcerror.h \
 	hibr_test_libhibr.h \
 	hibr_test_macros.h \
@@ -172,6 +202,123 @@ hibr_test_support_LDADD = \
 	@LIBCNOTIFY_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
+	../libhibr/libhibr.la \
+	@LIBCERROR_LIBADD@
+
+hibr_test_tools_getopt_SOURCES = \
+	../hibrtools/hibrtools_getopt.c ../hibrtools/hibrtools_getopt.h \
+	hibr_test_macros.h \
+	hibr_test_tools_getopt.c \
+	hibr_test_unused.h
+
+hibr_test_tools_getopt_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
+	../libhibr/libhibr.la \
+	@LIBCERROR_LIBADD@
+
+hibr_test_tools_info_handle_SOURCES = \
+	../hibrtools/info_handle.c ../hibrtools/info_handle.h \
+	hibr_test_functions.c hibr_test_functions.h \
+	hibr_test_libbfio.h \
+	hibr_test_libcerror.h \
+	hibr_test_libclocale.h \
+	hibr_test_libhibr.h \
+	hibr_test_libuna.h \
+	hibr_test_macros.h \
+	hibr_test_memory.c hibr_test_memory.h \
+	hibr_test_tools_info_handle.c \
+	hibr_test_unused.h
+
+hibr_test_tools_info_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libhibr/libhibr.la \
+	@LIBCERROR_LIBADD@
+
+hibr_test_tools_mount_file_entry_SOURCES = \
+	../hibrtools/mount_file_entry.c ../hibrtools/mount_file_entry.h \
+	../hibrtools/mount_file_system.c ../hibrtools/mount_file_system.h \
+	hibr_test_functions.c hibr_test_functions.h \
+	hibr_test_libbfio.h \
+	hibr_test_libcerror.h \
+	hibr_test_libclocale.h \
+	hibr_test_libhibr.h \
+	hibr_test_libuna.h \
+	hibr_test_macros.h \
+	hibr_test_memory.c hibr_test_memory.h \
+	hibr_test_tools_mount_file_entry.c \
+	hibr_test_unused.h
+
+hibr_test_tools_mount_file_entry_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libhibr/libhibr.la \
+	@LIBCERROR_LIBADD@
+
+hibr_test_tools_mount_file_system_SOURCES = \
+	../hibrtools/mount_file_system.c ../hibrtools/mount_file_system.h \
+	hibr_test_libcerror.h \
+	hibr_test_libhibr.h \
+	hibr_test_macros.h \
+	hibr_test_memory.c hibr_test_memory.h \
+	hibr_test_tools_mount_file_system.c \
+	hibr_test_unused.h
+
+hibr_test_tools_mount_file_system_LDADD = \
+	@LIBCDATA_LIBADD@ \
+	../libhibr/libhibr.la \
+	@LIBCERROR_LIBADD@
+
+hibr_test_tools_mount_handle_SOURCES = \
+	../hibrtools/mount_file_entry.c ../hibrtools/mount_file_entry.h \
+	../hibrtools/mount_file_system.c ../hibrtools/mount_file_system.h \
+	../hibrtools/mount_handle.c ../hibrtools/mount_handle.h \
+	hibr_test_functions.c hibr_test_functions.h \
+	hibr_test_libbfio.h \
+	hibr_test_libcerror.h \
+	hibr_test_libclocale.h \
+	hibr_test_libcpath.h \
+	hibr_test_libhibr.h \
+	hibr_test_libuna.h \
+	hibr_test_macros.h \
+	hibr_test_memory.c hibr_test_memory.h \
+	hibr_test_tools_mount_handle.c \
+	hibr_test_unused.h
+
+hibr_test_tools_mount_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libhibr/libhibr.la \
+	@LIBCERROR_LIBADD@
+
+hibr_test_tools_output_SOURCES = \
+	../hibrtools/hibrtools_output.c ../hibrtools/hibrtools_output.h \
+	hibr_test_function_hooks.c hibr_test_function_hooks.h \
+	hibr_test_libcerror.h \
+	hibr_test_macros.h \
+	hibr_test_tools_output.c \
+	hibr_test_unused.h
+
+hibr_test_tools_output_LDADD = \
+	../libhibr/libhibr.la \
+	@LIBCERROR_LIBADD@ \
+	@LIBINTL@
+
+hibr_test_tools_signal_SOURCES = \
+	../hibrtools/hibrtools_signal.c ../hibrtools/hibrtools_signal.h \
+	hibr_test_function_hooks.c hibr_test_function_hooks.h \
+	hibr_test_libcerror.h \
+	hibr_test_macros.h \
+	hibr_test_tools_signal.c \
+	hibr_test_unused.h
+
+hibr_test_tools_signal_LDADD = \
 	../libhibr/libhibr.la \
 	@LIBCERROR_LIBADD@
 
@@ -236,6 +383,7 @@ test_tools: \
 	test_tools.at
 
 EXTRA_DIST = \
+	data/file.1 \
 	generate_test_inputs.sh \
 	package.m4 \
 	test_library.at \
@@ -247,6 +395,7 @@ CLEANFILES = \
 	$(check_AUTOTESTS) \
 	*.exe \
 	*.tmp \
+	hibr_test_*.log \
 	hibr_test_*.tmp \
 	notify_stream.log \
 	test_inputs_*.at

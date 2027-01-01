@@ -32,12 +32,15 @@
 #include <stdlib.h>
 #endif
 
+#include "hibr_test_functions.h"
 #include "hibr_test_libbfio.h"
 #include "hibr_test_libcerror.h"
 #include "hibr_test_libclocale.h"
 #include "hibr_test_libuna.h"
 
 #include "../libhibr/hibr_compressed_page_data.h"
+#include "../libhibr/hibr_compressed_page_map.h"
+#include "../libhibr/hibr_memory_image_information.h"
 
 /* Retrieves source as a narrow string
  * Returns 1 if successful or -1 on error
@@ -682,6 +685,137 @@ int hibr_test_create_compressed_page_data_fixture(
 			compressed_page_data_stream[ group_iterator * 36 + 4 + value_iterator ] = (uint8_t) ( ( group_iterator * 32 + value_iterator ) & 0xff );
 		}
 	}
+	return( 1 );
+}
+
+/* Creates a hibernation file fixture
+ * The fixture contains a Windows XP 32-bit memory image information page,
+ * two compressed page maps, two 1-page compressed page data blocks (8192 bytes total),
+ * and a trailing "hibr" signature at offset -512 from the end
+ * Returns 1 if successful or -1 on error
+ */
+int hibr_test_create_file_fixture(
+     uint8_t *fixture,
+     size_t fixture_size,
+     libcerror_error_t **error )
+{
+	static char *function = "hibr_test_create_file_fixture";
+	void *memset_result   = NULL;
+
+	if( fixture == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid fixture.",
+		 function );
+
+		return( -1 );
+	}
+	if( fixture_size < HIBR_TEST_FILE_FIXTURE_SIZE )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
+		 "%s: invalid fixture size value too small.",
+		 function );
+
+		return( -1 );
+	}
+	memset_result = memory_set(
+	                 fixture,
+	                 0,
+	                 fixture_size );
+
+	if( memset_result == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear fixture.",
+		 function );
+
+		return( -1 );
+	}
+	/* Set the memory image information at page 0 (offset 0x0000)
+	 */
+	( (hibr_memory_image_information_winxp_32bit_t *) fixture )->signature[ 0 ] = 'h';
+	( (hibr_memory_image_information_winxp_32bit_t *) fixture )->signature[ 1 ] = 'i';
+	( (hibr_memory_image_information_winxp_32bit_t *) fixture )->signature[ 2 ] = 'b';
+	( (hibr_memory_image_information_winxp_32bit_t *) fixture )->signature[ 3 ] = 'r';
+
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_memory_image_information_winxp_32bit_t *) fixture )->size,
+	 sizeof( hibr_memory_image_information_winxp_32bit_t ) );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_memory_image_information_winxp_32bit_t *) fixture )->page_size,
+	 4096 );
+
+	/* Set first compressed page map at page 6 (offset 0x6000) pointing to page 9 (offset 0x9000)
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_compressed_page_map_header_winxp_sp3_32bit_t *) &( fixture[ 0x6000 ] ) )->next_page_number,
+	 9 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_compressed_page_map_header_winxp_sp3_32bit_t *) &( fixture[ 0x6000 ] ) )->number_of_entries,
+	 1 );
+
+	/* Set first compressed page data block at offset 0x7000
+	 */
+	if( hibr_test_create_compressed_page_data_fixture(
+	     &( fixture[ 0x7000 ] ),
+	     4640,
+	     1,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create first compressed page data fixture.",
+		 function );
+
+		return( -1 );
+	}
+	/* Set second compressed page map at page 9 (offset 0x9000) with next_page_number = 0
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_compressed_page_map_header_winxp_sp3_32bit_t *) &( fixture[ 0x9000 ] ) )->next_page_number,
+	 0 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 ( (hibr_compressed_page_map_header_winxp_sp3_32bit_t *) &( fixture[ 0x9000 ] ) )->number_of_entries,
+	 1 );
+
+	/* Set second compressed page data block at offset 0xa000
+	 */
+	if( hibr_test_create_compressed_page_data_fixture(
+	     &( fixture[ 0xa000 ] ),
+	     4640,
+	     1,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create second compressed page data fixture.",
+		 function );
+
+		return( -1 );
+	}
+	/* Set signature at -512 from the end for libhibr_check_file_signature
+	 */
+	fixture[ fixture_size - 512 ]     = 'h';
+	fixture[ fixture_size - 512 + 1 ] = 'i';
+	fixture[ fixture_size - 512 + 2 ] = 'b';
+	fixture[ fixture_size - 512 + 3 ] = 'r';
+
 	return( 1 );
 }
 

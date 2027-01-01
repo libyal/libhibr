@@ -925,7 +925,8 @@ int mount_fuse_readdir(
 			 LIBCERROR_ERROR_DOMAIN_MEMORY,
 			 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
 			 "%s: unable to create sub file entry: %d name.",
-			 function );
+			 function,
+			 sub_file_entry_index );
 
 			result = -EIO;
 

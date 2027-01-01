@@ -279,6 +279,10 @@ m4_define([AT_SETUP],
 
 SETUP_HELPER_FUNCTIONS
 
+RUN_TEST_BINARIES(
+  [SKIP_TOOLS_TESTS],
+  [tools_getopt tools_info_handle tools_mount_file_entry tools_mount_file_system tools_mount_handle tools_output tools_signal])
+
 RUN_TEST_HIBRTOOL_AND_COMPARE_STDOUT(
   [hibrinfo],
   [hibrinfo],
@@ -288,7 +292,7 @@ RUN_TEST_HIBRTOOL_AND_COMPARE_STDOUT(
 dnl Tests the error paths of the tools main functions.
 m4_foreach_w(
   [tool_name],
-  [hibrinfo],
+  [hibrinfo hibrmount],
   [AT_SETUP([tool_name with invalid option])
 
   AT_SKIP_IF(
@@ -304,7 +308,7 @@ m4_foreach_w(
 
 m4_foreach_w(
   [tool_name],
-  [hibrinfo],
+  [hibrinfo hibrmount],
   [AT_SETUP([tool_name without source])
 
   AT_SKIP_IF(
@@ -336,10 +340,40 @@ m4_foreach_w(
 
   AT_CLEANUP])
 
+AT_SETUP([hibrmount without mount point])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+TEST_FILE=`ath_fn_resolve_test_file "$abs_srcdir/data/file.1"`
+
+AT_CHECK(
+  [ath_fn_run_hibrtools_binary hibrmount "${TEST_FILE}" > /dev/null 2> /dev/null],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([hibrmount with missing source])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+TEST_FILE=`ath_fn_resolve_test_file "$abs_srcdir/data/hibrmount_missing_source"`
+
+AT_CHECK(
+  [ath_fn_run_hibrtools_binary hibrmount "${TEST_FILE}" mount_point > /dev/null 2> /dev/null],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
 dnl Tests the tools help, version and verbose options.
 m4_foreach_w(
   [tool_name],
-  [hibrinfo],
+  [hibrinfo hibrmount],
   [AT_SETUP([tool_name with help option])
 
   AT_SKIP_IF(
@@ -355,7 +389,7 @@ m4_foreach_w(
 
 m4_foreach_w(
   [tool_name],
-  [hibrinfo],
+  [hibrinfo hibrmount],
   [AT_SETUP([tool_name with version option])
 
   AT_SKIP_IF(
@@ -371,7 +405,7 @@ m4_foreach_w(
 
 m4_foreach_w(
   [tool_name],
-  [hibrinfo],
+  [hibrinfo hibrmount],
   [AT_SETUP([tool_name with verbose option and no source])
 
   AT_SKIP_IF(
@@ -384,6 +418,21 @@ m4_foreach_w(
     [ignore])
 
   AT_CLEANUP])
+
+AT_SETUP([hibrinfo with data/file.1])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+TEST_FILE=`ath_fn_resolve_test_file "$abs_srcdir/data/file.1"`
+
+AT_CHECK(
+  [ath_fn_run_hibrtools_binary hibrinfo -v "${TEST_FILE}" > /dev/null 2> /dev/null],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
 
 RUN_TEST_HIBRTOOL_ONLY_STATUS(
   [hibrinfo],
